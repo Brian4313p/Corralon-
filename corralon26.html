@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Corralón Ituzaingo S.A.</title>
+        <!-- Embedding manifest as Data URI to make it a single file -->
+        <link rel="manifest" href='data:application/manifest+json;base64,ewogICJuYW1lIjogIkNvcnJhbMOzbiBJdHV6YWluZ28gUy5BLiIsCiAgInNob3J0X25hbWUiOiAiQ29ycmFsw7NuIiwKICAic3RhcnRfdXJsIjogImluZGV4Lmh0bWwiLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmZmZmZmYiLAogICJ0aGVtZV9jb2xvciI6ICIjZDMyZjJmIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiaHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS81MTIvMzA2Mi8zMDYyNDAyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIgogICAgfQogIF0KfQ=='>
+          <meta name="mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-capable" content="yes">
+              <meta name="apple-mobile-web-app-title" content="Corralón Ituzaingo">
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+                  <style>
+        :root { --color-rojo: #d32f2f; --color-azul: #005088; --color-fondo: #f1f5f9; --color-verde: #25d366; --color-amarillo: #eab308; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background-color: var(--color-fondo); padding-bottom: 120px; }
+        
+        header { background-color: white; padding: 20px 10px; border-bottom: 5px solid var(--color-azul); text-align: center; position: relative; }
+        #header-text { color: var(--color-rojo); font-weight: 900; }
+        .admin-btn { border:none; background:none; font-size:18px; cursor:pointer; position:absolute; top:15px; right:15px; color: #666; }
+        
+        .publicidad-list { padding: 10px; text-align: center; }
+        .publicidad-item { margin: 10px auto; border-radius: 10px; overflow: hidden; }
+
+        .product-card { background: white; padding: 15px; border-radius: 10px; margin: 0 15px 10px 15px; display: flex; align-items: center; border-left: 5px solid var(--color-rojo); position: relative; }
+        .product-img { width: 70px; height: 70px; margin-right: 15px; flex-shrink: 0; }
+        .product-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+        
+        .btn-fab { position: fixed; right: 20px; width: 50px; height: 50px; border-radius: 50%; border: none; color: white; font-size: 18px; cursor: pointer; z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        .btn-whatsapp { bottom: 20px; background-color: var(--color-verde); }
+        .btn-add { bottom: 80px; background-color: var(--color-azul); display:none; }
+        .btn-config { bottom: 140px; background-color: var(--color-amarillo); display:none; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 20px; border-radius: 15px; width: 90%; max-width: 400px; }
+        .form-control { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 6px; }
+        .btn-modal { padding: 12px; width: 100%; border: none; background: var(--color-azul); color: white; border-radius: 6px; cursor: pointer; margin-top: 5px; }
+    </style>
+                </head>
+                <body>
+                  <header>
+                    <div id="header-text">CORRALON ITUZAINGO</div>
+                    <button id="admin-trigger" class="admin-btn" onclick="toggleAdmin()">
+                      <i class="fas fa-user-lock">
+                      </i>
+                    </button>
+                  </header>
+                  <div id="publicidad-list" class="publicidad-list">
+                  </div>
+                  <div id="lista-productos">
+                  </div>
+                  <a href="https://wa.me/5493786619190" target="_blank" class="btn-fab btn-whatsapp">
+                    <i class="fab fa-whatsapp">
+                    </i>
+                  </a>
+                  <button id="btn-config" class="btn-fab btn-config" onclick="abrirModalConfig()">⚙️</button>
+                  <button id="btn-add" class="btn-fab btn-add" onclick="abrirModalProducto()">+</button>
+                  <div id="modal-producto" class="modal">
+                    <div class="modal-content">
+                      <h2 id="modal-titulo">Producto</h2>
+                      <input type="hidden" id="edit-id">
+                        <input type="text" id="form-codigo" class="form-control" placeholder="Código">
+                          <input type="text" id="form-titulo" class="form-control" placeholder="Nombre">
+                            <input type="text" id="form-precio" class="form-control" placeholder="Precio">
+                              <input type="file" id="form-imagen" class="form-control" accept="image/*">
+                                <button class="btn-modal" onclick="guardarProducto()">Guardar</button>
+                                <button class="btn-modal" style="background:#dc2626;" onclick="cerrarModales()">Cancelar</button>
+                              </div>
+                            </div>
+                            <div id="modal-config" class="modal">
+                              <div class="modal-content">
+                                <h2>Configuración</h2>
+                                <input type="text" id="cfg-titulo" class="form-control" placeholder="Título principal">
+                                  <input type="number" id="cfg-tamanio" class="form-control" placeholder="Tamaño del título (px)">
+                                    <label style="font-size:12px;">Nueva Publicidad:</label>
+                                    <input type="file" id="cfg-publi-file" class="form-control" accept="image/*">
+                                      <input type="text" id="cfg-publi-link" class="form-control" placeholder="O enlace (YouTube/Imagen)">
+                                        <input type="text" id="cfg-publi-ancho" class="form-control" placeholder="Ancho (ej: 300px o 100%)">
+                                          <button class="btn-modal" onclick="agregarPublicidad()">Agregar Publicidad</button>
+                                          <button class="btn-modal" style="background:#666;" onclick="limpiarPublicidades()">Borrar Todas</button>
+                                          <button class="btn-modal" style="background:#dc2626;" onclick="cerrarModales()">Cerrar</button>
+                                        </div>
+                                      </div>
+                                      <script>
+        let esAdmin = false;
+        let productos = [{ id: 1, codigo: "001", titulo: "Ladrillo", precio: "Consultar", img: "" }];
+
+        function toggleAdmin() {
+            if(!esAdmin) {
+                let pass = prompt("Clave:");
+                if(pass === "corritu2026") {
+                    esAdmin = true;
+                    document.getElementById('btn-add').style.display = 'flex';
+                    document.getElementById('btn-config').style.display = 'flex';
+                    document.getElementById('admin-trigger').innerHTML = '<i class="fas fa-sign-out-alt"></i>';
+                    cargarProductos();
+                }
+            } else {
+                esAdmin = false;
+                document.getElementById('btn-add').style.display = 'none';
+                document.getElementById('btn-config').style.display = 'none';
+                document.getElementById('admin-trigger').innerHTML = '<i class="fas fa-user-lock"></i>';
+                cargarProductos();
+            }
+        }
+
+        function cargarProductos() {
+            const contenedor = document.getElementById('lista-productos');
+            contenedor.innerHTML = productos.map(p => `
+                <div class="product-card">
+                    <div class="product-img"><img src="${p.img || 'https://via.placeholder.com/80'}"></div>
+                    <div>
+                        <small>Cod: ${p.codigo}</small>
+                        <h3>${p.titulo}</h3>
+                        <p style="color:var(--color-rojo); font-weight:bold;">${p.precio}</p>
+                    </div>
+                    ${esAdmin ? `<div style="position:absolute; right:10px;"><button style="border:none; padding:5px; background:var(--color-azul); color:white;" onclick="abrirModalProducto(${p.id})">✎</button></div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function abrirModalProducto(id = null) {
+            if(id) {
+                const p = productos.find(x => x.id === id);
+                document.getElementById('edit-id').value = p.id;
+                document.getElementById('form-codigo').value = p.codigo;
+                document.getElementById('form-titulo').value = p.titulo;
+                document.getElementById('form-precio').value = p.precio;
+                document.getElementById('modal-titulo').innerText = "Editar Producto";
+            } else {
+                document.getElementById('edit-id').value = '';
+                document.getElementById('form-codigo').value = '';
+                document.getElementById('form-titulo').value = '';
+                document.getElementById('form-precio').value = '';
+                document.getElementById('modal-titulo').innerText = "Nuevo Producto";
+            }
+            document.getElementById('modal-producto').style.display = 'flex';
+        }
+
+        function abrirModalConfig() { document.getElementById('modal-config').style.display = 'flex'; }
+        function cerrarModales() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+        function guardarProducto() {
+            const id = document.getElementById('edit-id').value;
+            const codigo = document.getElementById('form-codigo').value;
+            const titulo = document.getElementById('form-titulo').value;
+            const precio = document.getElementById('form-precio').value;
+            const file = document.getElementById('form-imagen').files[0];
+
+            const finalizar = (imgData) => {
+                if(id) {
+                    const idx = productos.findIndex(x => x.id == id);
+                    productos[idx] = { ...productos[idx], codigo, titulo, precio, img: imgData || productos[idx].img };
+                } else {
+                    productos.push({ id: Date.now(), codigo, titulo, precio, img: imgData || '' });
+                }
+                cargarProductos();
+                cerrarModales();
+            };
+
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => finalizar(e.target.result);
+                reader.readAsDataURL(file);
+            } else {
+                finalizar(null);
+            }
+        }
+
+        function agregarPublicidad() {
+            const titulo = document.getElementById('cfg-titulo').value;
+            const tam = document.getElementById('cfg-tamanio').value;
+            const pubFile = document.getElementById('cfg-publi-file').files[0];
+            const pubLink = document.getElementById('cfg-publi-link').value;
+            const ancho = document.getElementById('cfg-publi-ancho').value || '100%';
+            
+            if(titulo) document.getElementById('header-text').innerText = titulo;
+            if(tam) document.getElementById('header-text').style.fontSize = tam + 'px';
+            
+            const list = document.getElementById('publicidad-list');
+
+            const addMedia = (content, isImg = true) => {
+                const div = document.createElement('div');
+                div.className = 'publicidad-item';
+                div.style.width = ancho;
+                if(isImg) div.innerHTML = `<img src="${content}" style="width:100%; border-radius:10px;">`;
+                else div.innerHTML = `<iframe width="100%" height="250" src="${content}" frameborder="0" allowfullscreen></iframe>`;
+                list.appendChild(div);
+                cerrarModales();
+            };
+
+            if(pubFile) {
+                const reader = new FileReader();
+                reader.onload = (e) => addMedia(e.target.result);
+                reader.readAsDataURL(pubFile);
+            } else if(pubLink) {
+                if(pubLink.includes('youtube.com/embed')) addMedia(pubLink, false);
+                else addMedia(pubLink, true);
+            }
+        }
+        
+        function limpiarPublicidades() {
+            document.getElementById('publicidad-list').innerHTML = '';
+        }
+
+        cargarProductos();
+    </script>
+                                    </body>
+                                  </html>
